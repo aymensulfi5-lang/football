@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Football Performance Analytics Simulator</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Chart.js from reliable CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            slateDark: '#0f172a',
+            slateCard: '#1e293b',
+            skyAccent: '#38bdf8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom range slider styling for cross-browser polish */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #334155;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-[#0f172a] text-slate-50 font-sans min-h-screen p-4 sm:p-6 lg:p-8 antialiased selection:bg-[#38bdf8] selection:text-slate-900">
+
+  <div class="max-w-7xl mx-auto">
+    <!-- Top Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-6 border-b border-slate-700/80">
+      <div class="flex items-center gap-3">
+        <!-- Pitch / GPS Icon -->
+        <div class="w-10 h-10 rounded-xl bg-[#38bdf8]/10 border border-[#38bdf8]/40 flex items-center justify-center text-[#38bdf8] shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-[#38bdf8] tracking-tight">Football Performance Analytics Simulator</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Real-time external &amp; internal player load modeling</p>
+        </div>
+      </div>
+      <span class="self-start sm:self-auto inline-flex items-center gap-2 bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/50 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">
+        <span class="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse"></span>
+        Football (GPS &amp; Biometrics)
+      </span>
+    </header>
+
+    <!-- Main Dashboard Grid: Left 320px on Desktop, Right Fluid -->
+    <main class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
+
+      <!-- Left Column: Simulation Parameters & Locomotor Zones -->
+      <aside class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 shadow-xl flex flex-col gap-5">
+        <div>
+          <h2 class="text-base font-semibold text-slate-100 mb-4 flex items-center justify-between">
+            <span>Simulation Parameters</span>
+            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 bg-slate-800 px-2 py-0.5 rounded">Live</span>
+          </h2>
+
+          <!-- Session Intensity Slider -->
+          <div class="mb-5">
+            <div class="flex justify-between items-center mb-2">
+              <label for="intensitySlider" class="text-sm font-medium text-slate-300">Session Intensity</label>
+              <span id="intensityVal" class="text-sm font-bold text-[#38bdf8] bg-[#0f172a] px-2.5 py-0.5 rounded-md border border-slate-700">80%</span>
+            </div>
+            <input
+              type="range"
+              id="intensitySlider"
+              min="40"
+              max="100"
+              value="80"
+              class="w-full cursor-pointer"
+              aria-label="Session Intensity"
+            >
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+              <span>40% (Recovery)</span>
+              <span>100% (Max Match)</span>
+            </div>
+          </div>
+
+          <!-- Training / Match Volume Slider -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="volumeSlider" class="text-sm font-medium text-slate-300">Training / Match Volume</label>
+              <span id="volumeVal" class="text-sm font-bold text-[#38bdf8] bg-[#0f172a] px-2.5 py-0.5 rounded-md border border-slate-700">75%</span>
+            </div>
+            <input
+              type="range"
+              id="volumeSlider"
+              min="30"
+              max="100"
+              value="75"
+              class="w-full cursor-pointer"
+              aria-label="Training or Match Volume"
+            >
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+              <span>30% (Short Drill)</span>
+              <span>100% (Full 90+ Min)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Workload Alert Box -->
+        <div id="alertContainer" class="p-4 rounded-xl border transition-all duration-300 bg-emerald-500/10 border-emerald-500/60 text-emerald-400">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="alertDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <h3 id="alertTitle" class="text-xs font-bold uppercase tracking-wider">Optimal Workload</h3>
+          </div>
+          <p id="alertMessage" class="text-xs sm:text-sm leading-relaxed opacity-95">
+            Player load is within optimal progressive adaptation bounds.
+          </p>
+        </div>
+
+        <!-- Locomotor Speed Zones Explanatory Box -->
+        <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#38bdf8] mb-2">Locomotor Speed Zones</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Player movement is categorized across five GPS velocity thresholds:
+            <strong class="text-slate-100 font-semibold">Standing/Walking</strong> (&lt;7.2 km/h) for tactical recovery,
+            <strong class="text-slate-100 font-semibold">Jogging</strong> (7.2–14.4 km/h) for positional transitions,
+            <strong class="text-slate-100 font-semibold">Running</strong> (14.4–19.8 km/h) for sustained box-to-box coverage,
+            <strong class="text-slate-100 font-semibold">High-Speed Running</strong> (19.8–25.2 km/h) for pressing and counter-attacks, and
+            <strong class="text-slate-100 font-semibold">Sprinting</strong> (&gt;25.2 km/h) for maximal explosive efforts.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right Column: 8 KPI Metric Cards (4x2 Grid) & Line Chart -->
+      <section class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-5 shadow-xl flex flex-col gap-6">
+        
+        <!-- 4x2 Grid of 8 Dynamic Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- 1. Total Distance -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mDistance" class="text-lg sm:text-xl font-bold text-[#38bdf8]">11.9 km</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Total Distance</div>
+          </div>
+
+          <!-- 2. Top Speed -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mTopSpeed" class="text-lg sm:text-xl font-bold text-[#38bdf8]">32.9 km/h</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Top Speed</div>
+          </div>
+
+          <!-- 3. High-Speed Running -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mHsr" class="text-lg sm:text-xl font-bold text-[#38bdf8]">910 m</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">High-Speed Running</div>
+          </div>
+
+          <!-- 4. Sprints (>25.2 km/h) -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mSprints" class="text-lg sm:text-xl font-bold text-[#38bdf8]">30</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Sprints (&gt;25.2 km/h)</div>
+          </div>
+
+          <!-- 5. Accelerations (>3 m/s²) -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mAccel" class="text-lg sm:text-xl font-bold text-[#38bdf8]">48</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Accelerations (&gt;3 m/s²)</div>
+          </div>
+
+          <!-- 6. Decelerations (<-3 m/s²) -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mDecel" class="text-lg sm:text-xl font-bold text-[#38bdf8]">52</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Decelerations (&lt;-3 m/s²)</div>
+          </div>
+
+          <!-- 7. PlayerLoad™ -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mLoad" class="text-lg sm:text-xl font-bold text-[#38bdf8]">700 AU</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">PlayerLoad™</div>
+          </div>
+
+          <!-- 8. Avg / Max Heart Rate -->
+          <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-3.5 text-center hover:border-[#38bdf8]/50 transition-colors">
+            <div id="mHr" class="text-lg sm:text-xl font-bold text-[#38bdf8]">168 / 194 bpm</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Avg / Max Heart Rate</div>
+          </div>
+        </div>
+
+        <!-- Match Interval Line Chart Container -->
+        <div class="bg-[#0f172a] border border-slate-700/80 rounded-xl p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <h3 class="text-sm font-semibold text-slate-200">Match / Session Interval Timeline</h3>
+            <span class="text-xs text-slate-400">15-Minute Rolling GPS Workload Index</span>
+          </div>
+          <div class="relative h-[320px] sm:h-[360px] w-full">
+            <canvas id="analyticsChart"></canvas>
+          </div>
+          <p id="chartFallback" class="hidden text-center text-sm text-rose-400 py-8">
+            Unable to render chart. Please verify network access to Chart.js.
+          </p>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Football Performance Analytics Simulator Logic
+     * Calculates external GPS load and internal biometric metrics dynamically
+     * and updates both the KPI cards, workload risk banner, and Chart.js timeline.
+     */
+    let analyticsChart = null;
+
+    // Initialize Chart.js Line Chart
+    function initDashboard() {
+      const intensitySlider = document.getElementById('intensitySlider');
+      const volumeSlider = document.getElementById('volumeSlider');
+
+      // Attach live input event listeners
+      intensitySlider.addEventListener('input', updateDashboard);
+      volumeSlider.addEventListener('input', updateDashboard);
+
+      // Verify Chart.js loaded properly
+      if (typeof Chart === 'undefined') {
+        document.getElementById('chartFallback').classList.remove('hidden');
+        updateDashboard();
+        return;
+      }
+
+      try {
+        const ctx = document.getElementById('analyticsChart').getContext('2d');
+
+        // Create subtle vertical gradient fill under the line
+        const gradient = ctx.createLinearGradient(0, 0, 0, 360);
+        gradient.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+        gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+        analyticsChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['0-15m', '15-30m', '30-45m', '45-60m', '60-75m', '75-90m'],
+            datasets: [{
+              label: 'GPS Workload / Intensity Index',
+              data: [62, 74, 82, 72, 64, 78],
+              borderColor: '#38bdf8',
+              backgroundColor: gradient,
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35,
+              pointBackgroundColor: '#0f172a',
+              pointBorderColor: '#38bdf8',
+              pointBorderWidth: 2.5,
+              pointRadius: 5,
+              pointHoverRadius: 7
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false
+            },
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  color: '#f8fafc',
+                  font: { family: 'Inter', size: 12, weight: '600' },
+                  usePointStyle: true,
+                  boxWidth: 8
+                }
+              },
+              tooltip: {
+                backgroundColor: '#1e293b',
+                titleColor: '#38bdf8',
+                bodyColor: '#f8fafc',
+                borderColor: '#334155',
+                borderWidth: 1,
+                padding: 10,
+                displayColors: false,
+                callbacks: {
+                  label: function(context) {
+                    return `Workload Index: ${context.parsed.y.toFixed(1)} pts`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } },
+                grid: { color: 'rgba(51, 65, 85, 0.5)' }
+              },
+              y: {
+                min: 20,
+                max: 110,
+                ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } },
+                grid: { color: 'rgba(51, 65, 85, 0.5)' },
+                title: {
+                  display: true,
+                  text: 'Intensity Index (AU/min)',
+                  color: '#64748b',
+                  font: { family: 'Inter', size: 11 }
+                }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Chart initialization error:', err);
+        document.getElementById('chartFallback').classList.remove('hidden');
+      }
+
+      // Run initial calculation
+      updateDashboard();
+    }
+
+    // Recalculate all metrics, update UI cards, alerts, and chart
+    function updateDashboard() {
+      const intensity = parseInt(document.getElementById('intensitySlider').value, 10);
+      const volume = parseInt(document.getElementById('volumeSlider').value, 10);
+
+      // Update slider value badges
+      document.getElementById('intensityVal').textContent = `${intensity}%`;
+      document.getElementById('volumeVal').textContent = `${volume}%`;
+
+      // Sports science performance formulas
+      const totalDistance = (5.5 + (volume * 0.085)).toFixed(1);
+      const topSpeed = (26.5 + (intensity * 0.08)).toFixed(1);
+      const hsr = Math.round((intensity * 6.5) + (volume * 5.2));
+      const sprints = Math.round(8 + (intensity * 0.28));
+      const accel = Math.round((intensity * 0.38) + (volume * 0.24));
+      const decel = Math.round((intensity * 0.42) + (volume * 0.25));
+      const playerLoad = Math.round((intensity * 5) + (volume * 4));
+      const avgHr = Math.round(125 + (intensity * 0.54));
+      const maxHr = Math.round(172 + (intensity * 0.28));
+
+      // Update 8 KPI metric cards
+      document.getElementById('mDistance').textContent = `${totalDistance} km`;
+      document.getElementById('mTopSpeed').textContent = `${topSpeed} km/h`;
+      document.getElementById('mHsr').textContent = `${hsr} m`;
+      document.getElementById('mSprints').textContent = `${sprints}`;
+      document.getElementById('mAccel').textContent = `${accel}`;
+      document.getElementById('mDecel').textContent = `${decel}`;
+      document.getElementById('mLoad').textContent = `${playerLoad} AU`;
+      document.getElementById('mHr').textContent = `${avgHr} / ${maxHr} bpm`;
+
+      // Update Chart.js dataset across 15-minute intervals
+      if (analyticsChart) {
+        const intervalData = [
+          Math.round(intensity * 0.78),
+          Math.round((intensity * 0.85) + (volume * 0.08)),
+          Math.round((intensity * 0.92) + (volume * 0.10)),
+          Math.round(intensity * 0.90),
+          Math.round(volume * 0.85),
+          Math.round((intensity + volume) / 2)
+        ];
+        analyticsChart.data.datasets[0].data = intervalData;
+        analyticsChart.update('none'); // Smooth immediate update while dragging
+      }
+
+      // Composite Load Alert Box logic (60% Intensity, 40% Volume)
+      const compositeLoad = (intensity * 0.6) + (volume * 0.4);
+      const alertContainer = document.getElementById('alertContainer');
+      const alertDot = document.getElementById('alertDot');
+      const alertTitle = document.getElementById('alertTitle');
+      const alertMessage = document.getElementById('alertMessage');
+
+      if (compositeLoad > 85) {
+        // High Risk (Red)
+        alertContainer.className = 'p-4 rounded-xl border transition-all duration-300 bg-rose-500/10 border-rose-500/60 text-rose-400';
+        alertDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping';
+        alertTitle.textContent = 'High Injury Risk / Fatigue Warning';
+        alertMessage.textContent = 'Workload exceeds safe recovery baseline. Recommendation: Reduce session volume by 25% or schedule active recovery.';
+      } else if (compositeLoad > 70) {
+        // Moderate Strain (Yellow/Amber)
+        alertContainer.className = 'p-4 rounded-xl border transition-all duration-300 bg-amber-500/10 border-amber-500/60 text-amber-400';
+        alertDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        alertTitle.textContent = 'Moderate Fatigue Accumulation';
+        alertMessage.textContent = 'Elevated neuromuscular strain detected. Monitor athlete HRV and wellness scores closely before next fixture.';
+      } else {
+        // Optimal Workload (Green)
+        alertContainer.className = 'p-4 rounded-xl border transition-all duration-300 bg-emerald-500/10 border-emerald-500/60 text-emerald-400';
+        alertDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        alertTitle.textContent = 'Optimal Workload';
+        alertMessage.textContent = 'Player load is well within optimal progressive adaptation and match-readiness bounds.';
+      }
+    }
+
+    // Boot dashboard once DOM and external scripts are ready
+    window.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+</body>
+</html>
